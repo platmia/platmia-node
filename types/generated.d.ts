@@ -173,6 +173,16 @@ export interface Payment {
    */
   authorized_at: string | null;
   /**
+   * Fecha en que cancelaste el pago.
+   */
+  canceled_at: string | null;
+  /**
+   * Canal por el que paga tu cliente.
+   *
+   * - `in_person`: Tu cliente paga en persona, en un terminal.
+   */
+  channel: 'in_person';
+  /**
    * Moneda. Siempre `clp`.
    */
   currency: 'clp';
@@ -185,13 +195,29 @@ export interface Payment {
    */
   external_id: string | null;
   /**
-   * Referencia del pago en el proveedor, cuando la informa.
+   * Por qué no se concretó un pago en `payment_rejected`. `null` en los demás.
+   *
+   * - `refused`: El proveedor o el terminal rechazó el pago: la tarjeta fue rechazada o el pago se canceló en el terminal. `failure_message` trae su motivo.
+   * - `unreachable`: El pago no llegó al terminal.
+   * - `no_response`: El terminal no respondió: nadie presentó la tarjeta o el equipo perdió la conexión.
    */
-  external_reference: string | null;
+  failure_code: 'refused' | 'unreachable' | 'no_response' | null;
+  /**
+   * Motivo del rechazo, en palabras del proveedor.
+   */
+  failure_message: string | null;
   /**
    * Valor del encabezado `Idempotency-Key` con el que se creó el pago.
    */
   idempotency_key: string | null;
+  /**
+   * `true` cuando el pago mueve dinero real. `false` en un terminal simulado o en modo de prueba.
+   */
+  livemode: boolean;
+  /**
+   * Datos propios que quieras guardar junto al objeto, como pares clave-valor (máximo 50 claves). Lo que envías se combina con lo ya guardado.
+   */
+  metadata: Record<string, unknown> | null;
   /**
    * URL de tu sistema donde recibes un webhook con cada cambio de estado.
    */
@@ -201,6 +227,14 @@ export interface Payment {
    */
   payment_method: PaymentMethod | null;
   /**
+   * Proveedor que procesa el pago. Es el `type` de su terminal.
+   */
+  provider: string | null;
+  /**
+   * Número de operación que el proveedor le dio al pago aprobado. Con él encuentras el pago en el proveedor. `null` mientras el pago no está aprobado y cuando el proveedor no lo informa.
+   */
+  provider_payment_id: string | null;
+  /**
    * `true` cuando el pago tiene un reembolso, total o parcial.
    */
   refunded: boolean;
@@ -209,9 +243,13 @@ export interface Payment {
    */
   refunded_at: string | null;
   /**
-   * Respuesta del proveedor, tal como llegó. Su forma es propia de cada proveedor: úsala para diagnosticar, y toma los datos de la tarjeta de `payment_method`.
+   * Fecha en que el pago fue rechazado. `null` en un pago que no está en `payment_rejected`.
    */
-  response: Record<string, unknown> | null;
+  rejected_at: string | null;
+  /**
+   * Fecha en que el terminal recibió el pago.
+   */
+  sent_at: string | null;
   /**
    * Estado del pago.
    *
@@ -235,6 +273,10 @@ export interface Payment {
    * Terminal al que se envió el pago.
    */
   terminal_id: string | null;
+  /**
+   * Propina que tu cliente agregó en el terminal, además de `amount`. `0` cuando no dejó propina.
+   */
+  tip_amount: number;
   /**
    * Fecha de creación.
    */
@@ -297,6 +339,10 @@ export interface PaymentCreate {
    */
   description?: string | null;
   /**
+   * Datos propios que quieras guardar junto al objeto, como pares clave-valor (máximo 50 claves). Lo que envías se combina con lo ya guardado.
+   */
+  metadata?: Record<string, unknown> | null;
+  /**
    * URL de tu sistema donde recibes un webhook con cada cambio de estado.
    */
   notification_url?: string | null;
@@ -322,6 +368,10 @@ export interface PaymentUpdate {
    * Descripción del pago, para tu referencia.
    */
   description?: string | null;
+  /**
+   * Datos propios que quieras guardar junto al objeto, como pares clave-valor (máximo 50 claves). Lo que envías se combina con lo ya guardado.
+   */
+  metadata?: Record<string, unknown> | null;
   /**
    * URL de tu sistema donde recibes un webhook con cada cambio de estado.
    */
@@ -504,7 +554,7 @@ export interface TerminalListParams {
    */
   expand?: string[];
   /**
-   * Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+   * Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
    */
   exclude?: string[];
 }
@@ -515,7 +565,7 @@ export interface TerminalGetParams {
    */
   expand?: string[];
   /**
-   * Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+   * Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
    */
   exclude?: string[];
 }
@@ -542,7 +592,7 @@ export interface PaymentListParams {
    */
   expand?: string[];
   /**
-   * Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+   * Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
    */
   exclude?: string[];
 }
@@ -553,7 +603,7 @@ export interface PaymentGetParams {
    */
   expand?: string[];
   /**
-   * Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+   * Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
    */
   exclude?: string[];
 }
@@ -584,7 +634,7 @@ export interface RefundListParams {
    */
   expand?: string[];
   /**
-   * Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+   * Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
    */
   exclude?: string[];
 }
@@ -595,7 +645,7 @@ export interface RefundGetParams {
    */
   expand?: string[];
   /**
-   * Campos que no quieres recibir, por ejemplo `exclude[]=response`.
+   * Campos que no quieres recibir, por ejemplo `exclude[]=payment_method`.
    */
   exclude?: string[];
 }
