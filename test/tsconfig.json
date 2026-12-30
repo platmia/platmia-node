@@ -10,7 +10,7 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
-      "platmia": ["../types/index.d.ts"]
+      "@platmia/sdk": ["../types/index.d.ts"]
     }
   },
   "files": ["types.ts"]

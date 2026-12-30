@@ -4,10 +4,10 @@
  */
 import {
   ApiError, ConnectionError, InvalidRequestError, Platmia, ResponseError, WaitTimeoutError, webhooks,
-} from 'platmia';
+} from '@platmia/sdk';
 import type {
   ErrorCode, List, Payment, Refund, Terminal, Terminals, WebhookEvent,
-} from 'platmia';
+} from '@platmia/sdk';
 
 const platmia = new Platmia('sk_test', { timeout: 10000, maxRetries: 1 });
 

@@ -5,7 +5,7 @@ El SDK oficial de la [API de Platmia](https://platmia.com/docs). Cobra en termin
 ## Instalación
 
 ```bash
-npm install platmia
+npm install @platmia/sdk
 ```
 
 Funciona con Node.js 18 o superior, no instala nada más e incluye sus tipos para TypeScript.
@@ -15,7 +15,7 @@ Funciona con Node.js 18 o superior, no instala nada más e incluye sus tipos par
 Copia tu API Key desde el [panel de Platmia](https://admin.platmia.com/), en **Desarrolladores → API Keys**, y úsala sólo desde tu servidor.
 
 ```js
-const { Platmia } = require('platmia');
+const { Platmia } = require('@platmia/sdk');
 
 const platmia = new Platmia(process.env.PLATMIA_API_KEY);
 
@@ -48,7 +48,7 @@ Con el terminal simulado, el monto decide el resultado: `4001` es un pago rechaz
 `createAndWait` espera hasta 5 minutos. Si el resultado no llega, lanza `WaitTimeoutError` con el pago, que sigue vivo en el terminal: cancélalo o sigue esperando.
 
 ```js
-const { WaitTimeoutError } = require('platmia');
+const { WaitTimeoutError } = require('@platmia/sdk');
 
 try {
   await platmia.payments.createAndWait(
@@ -86,7 +86,7 @@ Platmia avisa a la `notification_url` de un pago cada vez que cambia de estado. 
 
 ```js
 const express = require('express');
-const { Platmia, SignatureVerificationError } = require('platmia');
+const { Platmia, SignatureVerificationError } = require('@platmia/sdk');
 
 const platmia = new Platmia(process.env.PLATMIA_API_KEY);
 const app = express();
@@ -135,7 +135,7 @@ console.log(withTerminal.terminal.description);
 Cuando la API responde con un error, el SDK lanza un `ResponseError` de la clase de su `type`. Trae el `code`, que es estable y puedes usar en tu código, y el `requestId`, que nos ayuda a encontrar tu solicitud si escribes a soporte.
 
 ```js
-const { InvalidRequestError, ConnectionError } = require('platmia');
+const { InvalidRequestError, ConnectionError } = require('@platmia/sdk');
 
 try {
   await platmia.payments.cancel(payment.id);
@@ -177,8 +177,8 @@ await platmia.payments.get(payment.id, undefined, { maxRetries: 0, timeout: 5000
 ## TypeScript y módulos ES
 
 ```ts
-import { Platmia } from 'platmia';
-import type { Payment, Terminal } from 'platmia';
+import { Platmia } from '@platmia/sdk';
+import type { Payment, Terminal } from '@platmia/sdk';
 ```
 
 Los tipos describen cada objeto, parámetro y estado de la API, con la misma documentación que la [referencia](https://platmia.com/docs/api/pagos).
