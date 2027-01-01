@@ -4,10 +4,14 @@
 const Terminals = require('./terminals');
 const Payments = require('./payments');
 const Refunds = require('./refunds');
+const Movements = require('./movements');
+const FeeRates = require('./feeRates');
 
 // The resources of the API, by the name a client gives them
 module.exports = {
   terminals: Terminals,
   payments: Payments,
   refunds: Refunds,
+  movements: Movements,
+  feeRates: FeeRates,
 };

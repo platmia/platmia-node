@@ -1,9 +1,15 @@
 import type * as Generated from './generated';
 import type {
-  ErrorCode, Payment, PaymentCreate, WebhookEvent,
+  ErrorCode, Payment, PaymentCreate, PaymentWebhookEvent, RefundWebhookEvent,
 } from './generated';
 
 export * from './generated';
+
+/**
+ * El evento de un webhook: de un pago (`payment.<estado>`) o de un reembolso (`refund.<estado>`).
+ * `data.object` dice cuál de los dos trae.
+ */
+export type WebhookEvent = PaymentWebhookEvent | RefundWebhookEvent;
 
 /**
  * Opciones del cliente.

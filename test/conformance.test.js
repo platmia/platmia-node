@@ -41,7 +41,7 @@ const collect = async (iterator) => {
 };
 
 const makeCall = (client, { resource, method, args }, options) => {
-  const result = client[resource][toCamelCase(method)](...args.map((arg) => (arg === null ? undefined : arg)), toOptions(options));
+  const result = client[toCamelCase(resource)][toCamelCase(method)](...args.map((arg) => (arg === null ? undefined : arg)), toOptions(options));
   return result[Symbol.asyncIterator] ? collect(result) : result;
 };
 

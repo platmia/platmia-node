@@ -58,7 +58,7 @@ test('the API Key is not shown when the client is printed', () => {
 test('every resource of the API is on the client, and payments can wait', () => {
   const client = new Platmia('sk_test');
 
-  assert.deepEqual(Object.keys(client).sort(), ['payments', 'refunds', 'terminals', 'webhooks']);
+  assert.deepEqual(Object.keys(client).sort(), ['feeRates', 'movements', 'payments', 'refunds', 'terminals', 'webhooks']);
   assert.equal(typeof client.payments.createAndWait, 'function');
   assert.equal(typeof client.payments.waitForResult, 'function');
 });

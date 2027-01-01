@@ -6,7 +6,7 @@ import {
   ApiError, ConnectionError, InvalidRequestError, Platmia, ResponseError, WaitTimeoutError, webhooks,
 } from '@platmia/sdk';
 import type {
-  ErrorCode, List, Payment, Refund, Terminal, Terminals, WebhookEvent,
+  ErrorCode, FeeRate, List, MovementSummary, Payment, Refund, Terminal, Terminals, WebhookEvent,
 } from '@platmia/sdk';
 
 const platmia = new Platmia('sk_test', { timeout: 10000, maxRetries: 1 });
@@ -60,10 +60,36 @@ export const read = async (): Promise<void> => {
   await platmia.payments.list({ status: 'succeeded' });
 };
 
+export const reconcile = async (): Promise<string[]> => {
+  const summary: MovementSummary = await platmia.movements.summary({ from: '2026-12-01', to: '2026-12-31', group_by: 'day' });
+  const net: number = summary.data.reduce((total, row) => total + row.net_amount, 0);
+  const close = await platmia.movements.dailyClose({ from: '2026-12-01', to: '2026-12-31' });
+  const rate: FeeRate = await platmia.feeRates.create({
+    provider: 'mercadopago', kind: 'processing', channel: 'in_person', rate: 2.37, starts_on: '2026-10-01',
+  });
+
+  for await (const movement of platmia.movements.iterate({ type: 'charge', fee_check: 'differs' })) {
+    // What the charge paid and what it should have paid
+    const fees: Array<number | null> = [movement.fee_amount, movement.fee_expected_amount];
+    const processing: number | undefined = movement.fee_details?.processing;
+    void [fees, processing, net];
+  }
+
+  // @ts-expect-error a summary is of a range of days
+  await platmia.movements.summary();
+  // @ts-expect-error a rate is a number
+  await platmia.feeRates.update(rate.id, { rate: '2.5' });
+  // @ts-expect-error a rate keeps its provider: another provider is another rate
+  await platmia.feeRates.update(rate.id, { provider: 'getnet' });
+  return close.data.filter((day) => day.balance_differs).map((day) => day.date);
+};
+
 export const receive = (rawBody: Buffer, header: string | undefined): WebhookEvent => {
   const event = webhooks.constructEvent(rawBody, header, 'whsec_1', { tolerance: 600 });
-  const status: Payment['status'] = event.data.status;
-  void [status, platmia.webhooks.constructEvent(rawBody.toString('utf8'), header, 'whsec_1')];
+  // `data.object` tells a payment's event from a refund's
+  const status: Payment['status'] | Refund['status'] = event.data.object === 'refund' ? event.data.status : event.data.status;
+  const refundedAmount: number = event.data.object === 'refund' ? event.data.amount : event.data.amount_refunded;
+  void [status, refundedAmount, platmia.webhooks.constructEvent(rawBody.toString('utf8'), header, 'whsec_1')];
   return event;
 };
 

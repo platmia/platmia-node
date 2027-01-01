@@ -82,7 +82,7 @@ La clave lleva letras sin acento, números y signos. Cuando no pasas una, el SDK
 
 ## Webhooks
 
-Platmia avisa a la `notification_url` de un pago cada vez que cambia de estado. `constructEvent` comprueba que la solicitud viene de Platmia y responde el evento. Necesita el cuerpo tal como llegó, sin interpretar, y el secreto de firma de tu cuenta: **Desarrolladores → Webhooks**, en el panel.
+Platmia avisa a la `notification_url` de un pago cada vez que el pago o uno de sus reembolsos cambia de estado. `constructEvent` comprueba que la solicitud viene de Platmia y responde el evento. Necesita el cuerpo tal como llegó, sin interpretar, y el secreto de firma de tu cuenta: **Desarrolladores → Webhooks**, en el panel.
 
 ```js
 const express = require('express');
@@ -102,7 +102,7 @@ app.post('/webhooks/platmia', express.raw({ type: 'application/json' }), (req, r
     throw error;
   }
 
-  // event.event es `payment.` y el estado; event.data es el pago
+  // event.event es `payment.` o `refund.` y el estado; event.data es el pago o el reembolso
   if (event.event === 'payment.payment_authorized') {
     // Guarda el evento y procésalo después de responder
   }
@@ -128,6 +128,25 @@ Con `expand` recibes completo un objeto relacionado, y con `exclude` dejas fuera
 ```js
 const withTerminal = await platmia.payments.get(payment.id, { expand: ['terminal'] });
 console.log(withTerminal.terminal.description);
+```
+
+## Conciliación
+
+Con [Conciliación](https://platmia.com/docs/conciliacion) activa en tu cuenta, `movements` responde cada movimiento de dinero con lo que tu proveedor informa de él (su comisión, su neto, cuándo se libera), y `feeRates` guarda las tarifas que acordaste, contra las que se compara la comisión de cada cobro.
+
+```js
+// Lo que diciembre dejó, y cuánto de eso falta por liberar
+const summary = await platmia.movements.summary({ from: '2026-12-01', to: '2026-12-31' });
+console.log(summary.data[0].net_amount, summary.data[0].pending_release_amount);
+
+// Los días cuyo saldo en el proveedor no cuadra
+const close = await platmia.movements.dailyClose({ from: '2026-12-01', to: '2026-12-31' });
+console.log(close.data.filter((day) => day.balance_differs).map((day) => day.date));
+
+// Los cobros que no pagaron la comisión de tus tarifas
+for await (const movement of platmia.movements.iterate({ type: 'charge', fee_check: 'differs' })) {
+  console.log(movement.id, movement.fee_amount, movement.fee_expected_amount);
+}
 ```
 
 ## Errores
@@ -188,4 +207,5 @@ Los tipos describen cada objeto, parámetro y estado de la API, con la misma doc
 - [Inicio rápido](https://platmia.com/docs/inicio-rapido)
 - [Ciclo de vida de un pago](https://platmia.com/docs/ciclo-de-vida)
 - [Proveedores](https://platmia.com/docs/proveedores): qué ofrece cada uno
+- [Conciliación](https://platmia.com/docs/conciliacion): lo que tus proveedores te cobraron, te deben y te pagaron
 - [Referencia de la API](https://platmia.com/docs/api/terminales)
