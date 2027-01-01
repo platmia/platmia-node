@@ -1052,6 +1052,10 @@ export interface MovementListParams {
    */
   to?: string;
   /**
+   * Sólo el dinero que tu proveedor liberó este día, como `AAAA-MM-DD`, en la zona horaria de tu cuenta, sin importar cuándo se cobró. Con `type=charge` son los cobros que cuenta el cierre diario de ese día.
+   */
+  released_on?: string;
+  /**
    * Sólo los movimientos de este tipo.
    */
   type?: 'charge' | 'refund' | 'cashback' | 'payout' | 'expense' | 'dispute';
@@ -1645,7 +1649,7 @@ export interface Movements {
   /**
    * Listar movimientos
    *
-   * Los movimientos de dinero de tu cuenta, del dinero más reciente al más antiguo: se ordenan por `occurred_at`, el momento en que el dinero se movió. Combina los filtros para llegar a lo que buscas, por ejemplo los cobros de un día cuya comisión no es la de tus tarifas.
+   * Los movimientos de dinero de tu cuenta, del dinero más reciente al más antiguo: se ordenan por `occurred_at`, el momento en que el dinero se movió. Combina los filtros para llegar a lo que buscas, por ejemplo los cobros de un día cuya comisión no es la de tus tarifas, o los cobros que tu proveedor liberó un día.
    *
    * Códigos de error: `invalid_date_range`.
    */

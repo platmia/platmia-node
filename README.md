@@ -143,6 +143,10 @@ console.log(summary.data[0].net_amount, summary.data[0].pending_release_amount);
 const close = await platmia.movements.dailyClose({ from: '2026-12-01', to: '2026-12-31' });
 console.log(close.data.filter((day) => day.balance_differs).map((day) => day.date));
 
+// Los cobros que tu proveedor liberó un día, sin importar cuándo se cobraron
+const released = await platmia.movements.list({ type: 'charge', released_on: '2026-12-31' });
+console.log(released.data.length, released.has_more);
+
 // Los cobros que no pagaron la comisión de tus tarifas
 for await (const movement of platmia.movements.iterate({ type: 'charge', fee_check: 'differs' })) {
   console.log(movement.id, movement.fee_amount, movement.fee_expected_amount);
