@@ -628,14 +628,14 @@ export interface Movement {
    */
   refund_id: string | null;
   /**
-   * Cuándo el proveedor libera el dinero del cobro para que puedas usarlo; cuando ya lo liberó, el momento en que lo hizo.
+   * Cuándo el proveedor libera el dinero del movimiento: lo deja en tu saldo con él o, si abona directo a tu banco, lo incluye en el abono de ese día. En un reembolso, el día en que lo descuenta de lo que te paga. Cuando ya lo liberó, el momento en que lo hizo.
    */
   release_date: string | null;
   /**
-   * Si el proveedor ya liberó el dinero del cobro.
+   * Si el proveedor ya liberó el dinero del movimiento.
    *
    * - `pending`: Todavía no: lo libera en `release_date`.
-   * - `released`: Ya está en tu saldo con el proveedor.
+   * - `released`: Ya lo liberó: está en tu saldo con el proveedor o en el abono a tu banco de ese día.
    */
   release_status: 'pending' | 'released' | null;
   /**
@@ -1225,7 +1225,7 @@ export interface MovementSummaryData {
    */
   cashback_amount: number;
   /**
-   * Cobros con los datos del proveedor: comisión, neto y liberación.
+   * Cobros cuya comisión ya informó el proveedor.
    */
   completed_count: number;
   /**
@@ -1434,6 +1434,10 @@ export interface MovementDailyCloseData {
    * `true` cuando esa diferencia es más que un redondeo: un día para revisar.
    */
   balance_differs: boolean;
+  /**
+   * `true` cuando el proveedor abona directo a tu banco lo que libera cada día, sin mantener un saldo: `net_amount` es lo que abonó por ese día.
+   */
+  direct_deposit: boolean;
 }
 
 /**

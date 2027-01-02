@@ -143,6 +143,9 @@ console.log(summary.data[0].net_amount, summary.data[0].pending_release_amount);
 const close = await platmia.movements.dailyClose({ from: '2026-12-01', to: '2026-12-31' });
 console.log(close.data.filter((day) => day.balance_differs).map((day) => day.date));
 
+// Lo que abonó a tu banco, día por día, un proveedor que abona directo
+console.log(close.data.filter((day) => day.direct_deposit).map((day) => [day.date, day.net_amount]));
+
 // Los cobros que tu proveedor liberó un día, sin importar cuándo se cobraron
 const released = await platmia.movements.list({ type: 'charge', released_on: '2026-12-31' });
 console.log(released.data.length, released.has_more);

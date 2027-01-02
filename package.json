@@ -1,6 +1,6 @@
 {
   "name": "@platmia/sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "SDK oficial de Platmia para Node.js: cobra en terminales de pago (POS) de Mercado Pago, Getnet y Bci Pagos con una sola integración.",
   "main": "src/index.js",
   "types": "types/index.d.ts",
